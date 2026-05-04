@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ═══════════ SETUP PAGE (shown only on first run) ═══════════ -->
+<div id="setup-screen" class="auth-screen hidden">
+  <div class="login-bg"><div class="login-grid"></div><div class="login-orb orb-1"></div><div class="login-orb orb-2"></div></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="14" r="7" stroke="currentColor" stroke-width="2"/><path d="M6 36c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="10" r="3" fill="var(--accent)"/><circle cx="8" cy="10" r="3" fill="var(--accent)"/></svg>
+      </div>
+      <div>
+        <div class="login-brand">Attendance System</div>
+        <div class="login-tagline">First Time Setup</div>
+      </div>
+    </div>
+    <h1 class="login-title">Create Admin Account</h1>
+    <p class="login-sub">This is a one-time setup. No one else can access this page once an admin is created.</p>
+    <div id="setup-error" class="login-error hidden"></div>
+    <div class="form-field"><label>Username</label><input id="setup-username" placeholder="admin" /></div>
+    <div class="form-field"><label>Email</label><input id="setup-email" type="email" placeholder="admin@company.com" /></div>
+    <div class="form-field"><label>Password</label><input id="setup-password" type="password" placeholder="Min 8 characters" /></div>
+    <div class="form-field"><label>Confirm Password</label><input id="setup-confirm" type="password" placeholder="Repeat password" /></div>
+    <button class="btn-login" id="setup-btn" onclick="doSetup()">
+      <span>Create Admin Account</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ LOGIN PAGE ═══════════ -->
+<div id="login-screen" class="auth-screen hidden">
+  <div class="login-bg"><div class="login-grid"></div><div class="login-orb orb-1"></div><div class="login-orb orb-2"></div></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="14" r="7" stroke="currentColor" stroke-width="2"/><path d="M6 36c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="10" r="3" fill="var(--accent)"/><circle cx="8" cy="10" r="3" fill="var(--accent)"/></svg>
+      </div>
+      <div>
+        <div class="login-brand">Attendance System</div>
+        <div class="login-tagline">Sign in to your account</div>
+      </div>
+    </div>
+    <div id="login-error" class="login-error hidden"></div>
+    <div class="form-field"><label>Username</label><input id="login-username" placeholder="Enter username" autocomplete="username" /></div>
+    <div class="form-field"><label>Password</label><input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()">
+      <span>Sign In</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ ADMIN APP ═══════════ -->
+<div id="admin-app" class="app hidden">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none" width="26"><circle cx="14" cy="10" r="5" stroke="currentColor" stroke-width="1.8"/><path d="M4 26c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="7" r="2.5" fill="var(--accent)"/><circle cx="6" cy="7" r="2.5" fill="var(--accent)"/></svg>
+        <span>Attendance</span>
+      </div>
+      <div class="role-badge role-admin">ADMIN</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <a class="nav-item active" data-page="a-dashboard" onclick="adminNav('a-dashboard')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 1116 0A8 8 0 012 10zm8-4a1 1 0 100 2 1 1 0 000-2zm0 4a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1z"/></svg>Dashboard
+      </a>
+      <a class="nav-item" data-page="a-live" onclick="adminNav('a-live')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="3"/><path fill-rule="evenodd" d="M10 1a9 9 0 100 18A9 9 0 0010 1zM10 15a5 5 0 100-10 5 5 0 000 10z" clip-rule="evenodd"/></svg>
+        Live Camera <span class="nav-badge live-badge">LIVE</span>
+      </a>
+      <div class="nav-section-label">Manage</div>
+      <a class="nav-item" data-page="a-employees" onclick="adminNav('a-employees')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>Employees
+      </a>
+      <a class="nav-item" data-page="a-users" onclick="adminNav('a-users')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/></svg>User Accounts
+      </a>
+      <a class="nav-item" data-page="a-attendance" onclick="adminNav('a-attendance')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>Attendance Log
+      </a>
+      <a class="nav-item" data-page="a-reports" onclick="adminNav('a-reports')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h4a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>Reports
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="system-status"><span id="face-status-dot" class="status-dot dot-green"></span><span id="face-status-text" class="status-label">System Ready</span></div>
+      <button class="btn-logout" onclick="logout()"><svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><h2 id="admin-page-title" class="page-title">Dashboard</h2><div id="admin-page-crumb" class="breadcrumb">Overview / Today</div></div>
+      <div class="topbar-right"><div class="topbar-date" id="admin-clock"></div><div class="topbar-user"><div class="user-avatar" id="admin-initials">AD</div><span id="admin-username">Admin</span></div></div>
+    </header>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="page-a-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card stat-present"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg></div><div class="stat-body"><div class="stat-value" id="a-stat-present">—</div><div class="stat-label">Present Today</div></div></div>
+        <div class="stat-card stat-absent"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div><div class="stat-body"><div class="stat-value" id="a-stat-absent">—</div><div class="stat-label">Absent</div></div></div>
+        <div class="stat-card stat-late"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-body"><div class="stat-value" id="a-stat-late">—</div><div class="stat-label">Late</div></div></div>
+        <div class="stat-card stat-rate"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-body"><div class="stat-value" id="a-stat-rate">—</div><div class="stat-label">Rate</div></div></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card card-wide"><div class="card-header"><h3>Weekly Attendance</h3></div><div class="chart-container"><canvas id="weekly-chart" height="200"></canvas></div></div>
+        <div class="card"><div class="card-header"><h3>By Department</h3></div><div id="dept-breakdown" class="dept-list"></div></div>
+        <div class="card card-full"><div class="card-header"><h3>Today's Records</h3><div class="card-badge" id="today-count-badge">0</div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Employee</th><th>Dept</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead><tbody id="today-table-body"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- ADMIN LIVE CAMERA -->
+    <section id="page-a-live" class="page hidden">
+      <div class="live-layout">
+        <div class="camera-panel">
+          <div class="camera-header"><div class="camera-title"><span class="rec-dot"></span>Live Camera</div><div class="camera-controls"><button class="btn-cam" id="btn-start-cam" onclick="startCamera()"><svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm12.553 1.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"/></svg>Start Camera</button><button class="btn-cam btn-cam-stop hidden" id="btn-stop-cam" onclick="stopCamera()"><svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/></svg>Stop</button></div></div>
+          <div class="camera-viewport"><video id="camera-feed" autoplay playsinline muted></video><canvas id="camera-canvas"></canvas><div id="camera-placeholder" class="camera-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" width="52"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg><p>Camera not active</p><span>Click Start Camera to begin</span></div></div>
+          <div class="camera-footer"><div id="scan-status" class="scan-status">Idle</div><button class="btn-snap" id="btn-snap" onclick="snapAndRecognize()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><circle cx="12" cy="12" r="3"/><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/></svg>Capture & Identify</button></div>
+        </div>
+        <div class="live-sidebar">
+          <div class="card recognition-result-card">
+            <div class="result-idle" id="result-idle"><div class="result-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7"/></svg></div><p>Waiting for scan…</p></div>
+            <div class="result-success hidden" id="result-success"><div class="result-check">✓</div><div class="result-name" id="result-name">—</div><div class="result-dept" id="result-dept">—</div><div class="result-confidence" id="result-conf">—</div><div class="result-time" id="result-time">—</div><div class="result-action-badge" id="result-action">CHECK IN</div></div>
+            <div class="result-fail hidden" id="result-fail"><div class="result-x">✕</div><p id="result-fail-msg">Not recognised</p></div>
+          </div>
+          <div class="card"><div class="card-header"><h3>Recent Activity</h3></div><div id="live-activity-feed" class="activity-feed"><div class="activity-empty">No activity yet</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN EMPLOYEES -->
+    <section id="page-a-employees" class="page hidden">
+      <div class="page-toolbar">
+        <input class="search-input" id="emp-search" placeholder="Search name, ID, department…" oninput="filterEmployees()" />
+        <button class="btn-primary" onclick="openAddEmployee()"><svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>Add Employee</button>
+      </div>
+      <div class="employees-grid" id="employees-grid"><div class="grid-loading">Loading…</div></div>
+    </section>
+
+    <!-- ADMIN USER ACCOUNTS -->
+    <section id="page-a-users" class="page hidden">
+      <div class="page-toolbar">
+        <h3 style="font-family:var(--font-head);font-weight:700;">Employee Login Accounts</h3>
+        <div class="info-pill">Only employees you create a login for can sign in as users</div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Employee</th><th>Username</th><th>Department</th><th>Last Login</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="users-table-body"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN ATTENDANCE LOG -->
+    <section id="page-a-attendance" class="page hidden">
+      <div class="page-toolbar">
+        <div class="filter-row">
+          <input type="date" id="att-start" class="date-input" />
+          <span class="filter-sep">to</span>
+          <input type="date" id="att-end" class="date-input" />
+          <select id="att-dept" class="select-input"><option value="">All Departments</option></select>
+          <button class="btn-primary" onclick="loadAttendance()">Filter</button>
+          <button class="btn-secondary" onclick="exportCSV()"><svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>Export CSV</button>
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Employee</th><th>Dept</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th><th>Confidence</th></tr></thead><tbody id="att-table-body"><tr><td colspan="8" class="empty-row">Pick a date range and click Filter.</td></tr></tbody></table></div></div>
+    </section>
+
+    <!-- ADMIN REPORTS -->
+    <section id="page-a-reports" class="page hidden">
+      <div class="reports-grid">
+        <div class="card"><div class="card-header"><h3>30-Day Stats</h3></div><div id="stats-body" class="stats-list"></div></div>
+        <div class="card"><div class="card-header"><h3>Recognition Log</h3></div><div class="table-wrap" style="max-height:340px;overflow-y:auto"><table class="data-table"><thead><tr><th>Time</th><th>Employee</th><th>Result</th><th>Confidence</th></tr></thead><tbody id="audit-body"><tr><td colspan="4" class="empty-row">Loading…</td></tr></tbody></table></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════ EMPLOYEE APP ═══════════ -->
+<div id="employee-app" class="app hidden">
+  <aside class="sidebar sidebar-employee">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none" width="26"><circle cx="14" cy="10" r="5" stroke="currentColor" stroke-width="1.8"/><path d="M4 26c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="7" r="2.5" fill="var(--accent-emp)"/><circle cx="6" cy="7" r="2.5" fill="var(--accent-emp)"/></svg>
+        <span>My Attendance</span>
+      </div>
+      <div class="role-badge role-employee">EMPLOYEE</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">My Space</div>
+      <a class="nav-item active" data-page="e-home" onclick="empNav('e-home')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>Home
+      </a>
+      <a class="nav-item" data-page="e-history" onclick="empNav('e-history')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>My History
+      </a>
+      <a class="nav-item" data-page="e-profile" onclick="empNav('e-profile')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>My Profile
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="emp-sidebar-info" id="emp-sidebar-card"></div>
+      <button class="btn-logout" onclick="logout()"><svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><h2 id="emp-page-title" class="page-title">Home</h2><div id="emp-page-crumb" class="breadcrumb">My Attendance</div></div>
+      <div class="topbar-right"><div class="topbar-date" id="emp-clock"></div><div class="topbar-user"><div class="user-avatar emp-avatar-color" id="emp-initials">EE</div><span id="emp-username">Employee</span></div></div>
+    </header>
+
+    <!-- EMPLOYEE HOME -->
+    <section id="page-e-home" class="page active">
+      <!-- today status card -->
+      <div class="emp-today-card" id="emp-today-card">
+        <div class="etc-left">
+          <div class="etc-date" id="etc-date">—</div>
+          <div class="etc-status-wrap">
+            <span class="etc-status" id="etc-status">—</span>
+          </div>
+          <div class="etc-times" id="etc-times">—</div>
+        </div>
+        <div class="etc-right">
+          <div class="etc-hours" id="etc-hours">—</div>
+          <div class="etc-hours-label">Hours Today</div>
+        </div>
+      </div>
+
+      <!-- stats row -->
+      <div class="emp-stats-row">
+        <div class="emp-stat-card"><div class="emp-stat-val" id="es-rate">—</div><div class="emp-stat-label">Attendance Rate</div></div>
+        <div class="emp-stat-card"><div class="emp-stat-val" id="es-present">—</div><div class="emp-stat-label">Days Present</div></div>
+        <div class="emp-stat-card"><div class="emp-stat-val" id="es-late">—</div><div class="emp-stat-label">Late Arrivals</div></div>
+        <div class="emp-stat-card"><div class="emp-stat-val" id="es-hours">—</div><div class="emp-stat-label">Avg Hours/Day</div></div>
+      </div>
+
+      <!-- this week -->
+      <div class="card">
+        <div class="card-header"><h3>This Week</h3></div>
+        <div id="week-grid" class="week-grid"></div>
+      </div>
+    </section>
+
+    <!-- EMPLOYEE HISTORY -->
+    <section id="page-e-history" class="page hidden">
+      <div class="page-toolbar">
+        <select id="hist-days" class="select-input" onchange="loadMyHistory()">
+          <option value="30">Last 30 days</option>
+          <option value="60">Last 60 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Day</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead><tbody id="hist-table-body"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody></table></div></div>
+    </section>
+
+    <!-- EMPLOYEE PROFILE -->
+    <section id="page-e-profile" class="page hidden">
+      <div class="profile-layout">
+        <div class="card profile-card">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profile-avatar">EE</div>
+            <div class="profile-name" id="profile-name">—</div>
+            <div class="profile-designation" id="profile-designation">—</div>
+          </div>
+          <div class="profile-details" id="profile-details"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Change Password</h3></div>
+          <div style="padding:20px;max-width:360px">
+            <div class="form-field"><label>Current Password</label><input type="password" id="cp-old" placeholder="Current password" /></div>
+            <div class="form-field"><label>New Password</label><input type="password" id="cp-new" placeholder="Min 6 characters" /></div>
+            <div class="form-field"><label>Confirm New Password</label><input type="password" id="cp-confirm" placeholder="Repeat new password" /></div>
+            <div id="cp-error" class="form-error hidden"></div>
+            <div id="cp-success" class="form-success hidden"></div>
+            <button class="btn-primary" onclick="changePassword()" style="margin-top:8px">Update Password</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: ADD/EDIT EMPLOYEE -->
+<div id="modal-employee" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modal-emp-title">Add Employee</h3><button class="modal-close" onclick="closeModal('modal-employee')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="emp-modal-id" />
+      <div class="form-row">
+        <div class="form-field"><label>Employee ID *</label><input id="emp-field-eid" placeholder="EMP001" /></div>
+        <div class="form-field"><label>Full Name *</label><input id="emp-field-name" placeholder="John Smith" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Email *</label><input id="emp-field-email" type="email" placeholder="john@company.com" /></div>
+        <div class="form-field"><label>Phone</label><input id="emp-field-phone" placeholder="+91 9000000000" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Department</label><input id="emp-field-dept" placeholder="Engineering" /></div>
+        <div class="form-field"><label>Designation</label><input id="emp-field-desig" placeholder="Developer" /></div>
+      </div>
+      <div id="emp-error" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('modal-employee')">Cancel</button><button class="btn-primary" id="btn-save-emp" onclick="saveEmployee()">Save</button></div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTER FACE -->
+<div id="modal-face" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Register Face — <span id="face-modal-name"></span></h3><button class="modal-close" onclick="closeModal('modal-face')">✕</button></div>
+    <div class="modal-body">
+      <div class="face-upload-area" id="face-drop-area">
+        <input type="file" id="face-file-input" accept="image/*" class="hidden" onchange="previewFace(event)" />
+        <div id="face-upload-placeholder" onclick="document.getElementById('face-file-input').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="44"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7"/></svg>
+          <p>Click to upload a photo</p><span>PNG, JPG, WEBP · Max 10MB · Clear front-facing</span>
+        </div>
+        <img id="face-preview-img" class="face-preview hidden" alt="Preview" />
+      </div>
+      <div id="face-upload-error" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('modal-face')">Cancel</button><button class="btn-primary" id="btn-register-face" onclick="registerFace()" disabled>Register Face</button></div>
+  </div>
+</div>
+
+<!-- MODAL: CREATE LOGIN -->
+<div id="modal-create-login" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Create Login — <span id="cl-emp-name"></span></h3><button class="modal-close" onclick="closeModal('modal-create-login')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:18px">This will allow the employee to log in and view their own attendance.</p>
+      <input type="hidden" id="cl-emp-id" />
+      <div class="form-field"><label>Username</label><input id="cl-username" placeholder="e.g. john.smith" /></div>
+      <div class="form-field"><label>Password</label><input id="cl-password" type="password" placeholder="Min 6 characters" /></div>
+      <div id="cl-error" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('modal-create-login')">Cancel</button><button class="btn-primary" id="btn-create-login" onclick="createLogin()">Create Login</button></div>
+  </div>
+</div>
+
+<!-- MODAL: RESET PASSWORD -->
+<div id="modal-reset-pwd" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Reset Password — <span id="rp-username-label"></span></h3><button class="modal-close" onclick="closeModal('modal-reset-pwd')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="rp-username" />
+      <div class="form-field"><label>New Password</label><input id="rp-password" type="password" placeholder="Min 6 characters" /></div>
+      <div id="rp-error" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('modal-reset-pwd')">Cancel</button><button class="btn-primary" onclick="doResetPassword()">Reset Password</button></div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: ["main", "dev"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: "pip" }
+      - run: pip install -r requirements.txt pytest
+      - name: Run tests
+        env:
+          DATABASE_URL: sqlite:///test.db
+          SECRET_KEY: ci-secret
+          JWT_SECRET_KEY: ci-jwt
+          FLASK_ENV: testing
+        run: pytest tests.py -v --tb=short
